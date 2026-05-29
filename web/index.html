@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ember Command</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="phone" aria-label="Ember Command mobile preview">
+      <header class="topbar">
+        <div>
+          <p class="kicker">Type 3 Incident</p>
+          <h1>Coyote Ridge</h1>
+          <p class="muted">OP 0700-1900 · ICP Alpha</p>
+        </div>
+        <span class="pill green">Starlink live</span>
+      </header>
+
+      <nav class="tabs" aria-label="Command views">
+        <button class="tab active" data-tab="map">Map</button>
+        <button class="tab" data-tab="ics">ICS</button>
+        <button class="tab" data-tab="teams">Teams</button>
+        <button class="tab" data-tab="weather">Weather</button>
+        <button class="tab" data-tab="comms">Comms</button>
+      </nav>
+
+      <section class="screen active" id="map">
+        <div class="command-strip" aria-label="Incident summary">
+          <div><span>Personnel</span><strong id="personnel-count">0</strong></div>
+          <div><span>Teams</span><strong>4</strong></div>
+          <div><span>Location sync</span><strong>Live</strong></div>
+          <div><span>Beta build</span><strong>Ready</strong></div>
+        </div>
+
+        <div class="layer-panel" aria-label="Operational map layers">
+          <div class="layer-panel-head">
+            <h2>Ground Map Layers</h2>
+            <span class="pill blue">Surry County, VA</span>
+          </div>
+          <div class="layer-grid">
+            <label><input type="checkbox" data-layer="personnel" checked /> Personnel</label>
+            <label><input type="checkbox" data-layer="crews" checked /> Crews</label>
+            <label><input type="checkbox" data-layer="fire" checked /> Fire edge</label>
+            <label><input type="checkbox" data-layer="trend" checked /> Fire trend</label>
+            <label><input type="checkbox" data-layer="wind" checked /> Wind</label>
+            <label><input type="checkbox" data-layer="risk" checked /> Risk zones</label>
+            <label><input type="checkbox" data-layer="fuels" checked /> Fuels</label>
+            <label><input type="checkbox" data-layer="hazards" checked /> Snags</label>
+            <label><input type="checkbox" data-layer="ics" checked /> ICS points</label>
+            <label><input type="checkbox" data-layer="weather" checked /> Weather</label>
+            <label><input type="checkbox" data-layer="gis" checked /> GIS upload</label>
+            <label><input type="checkbox" data-layer="location" checked /> My location</label>
+            <label><input type="checkbox" data-layer="drones" checked /> Drones</label>
+            <label><input type="checkbox" data-layer="vehicles" checked /> Vehicles</label>
+            <label><input type="checkbox" data-layer="coverage" checked /> Coverage</label>
+            <label><input type="checkbox" data-layer="control" checked /> Control lines</label>
+          </div>
+          <div class="map-action-grid">
+            <label class="select-control">
+              <span>Basemap</span>
+              <select id="basemap-select">
+                <option value="terrain">Terrain</option>
+                <option value="street">Street</option>
+                <option value="satellite">Satellite</option>
+              </select>
+            </label>
+            <label class="upload-btn">
+              Upload GIS
+              <input id="gis-upload" type="file" accept=".geojson,.json,.kml" />
+            </label>
+            <a class="action-link" id="open-google" target="_blank" rel="noreferrer">Google terrain</a>
+            <a class="action-link" id="open-apple" target="_blank" rel="noreferrer">Apple Maps</a>
+          </div>
+          <p class="map-status" id="map-status">Starting location sync and ready for GeoJSON/KML overlays.</p>
+        </div>
+
+        <div class="map-workspace">
+          <aside class="team-sidebar" aria-label="Team location roster">
+            <div class="sidebar-head">
+              <div>
+                <p class="kicker">Team Filter</p>
+                <h2>Personnel</h2>
+              </div>
+              <span class="pulse-dot">Live</span>
+            </div>
+            <div class="team-filters" id="team-filters"></div>
+            <form class="assign-card" id="self-assign-form">
+              <label>
+                <span>Your name</span>
+                <input id="self-name" type="text" value="You" autocomplete="name" />
+              </label>
+              <label>
+                <span>Assign to</span>
+                <select id="self-team"></select>
+              </label>
+              <label>
+                <span>Working on</span>
+                <input id="self-task" type="text" value="Safety lookout / location sync" />
+              </label>
+              <button type="submit">Assign me</button>
+            </form>
+            <div class="personnel-roster" id="personnel-roster"></div>
+          </aside>
+
+          <div class="map-column">
+            <div class="real-map-wrap">
+              <div class="ground-map-stage" id="ground-map-stage" aria-label="Actual ground map centered on Surry County Virginia">
+                <div class="ground-map-canvas" id="ground-map-canvas">
+                  <img
+                    class="ground-map-image"
+                    id="ground-map-image"
+                    src="https://staticmap.openstreetmap.de/staticmap.php?center=37.1379,-76.8352&zoom=11&size=700x700&maptype=mapnik"
+                    alt="OpenStreetMap ground map centered on Surry County Virginia"
+                  />
+                  <svg class="gis-svg" id="gis-svg" data-layer-item="gis" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Uploaded GIS overlay"></svg>
+                  <div class="personnel-layer" id="personnel-layer" data-layer-item="personnel" aria-label="Individual personnel locations"></div>
+                  <div class="limited-visibility" aria-hidden="true"></div>
+                  <div class="sensor-sweep sweep-alpha" aria-hidden="true"></div>
+                  <div class="sensor-sweep sweep-air" aria-hidden="true"></div>
+
+              <button class="op crew crew-watch" style="left: 40%; top: 54%" data-layer-item="crews" data-info="Saw Team 7: snag mitigation near timber edge. Watch status because snag hazards overlap the projected spread corridor.">
+                <span class="crew-id">7</span>
+                <span class="crew-label">Saw Team 7<small>Snag mitigation</small></span>
+              </button>
+              <button class="op crew crew-good" style="left: 55%; top: 46%" data-layer-item="crews" data-info="Hand Crew 11: improving indirect line north of the simulated ignition.">
+                <span class="crew-id">11</span>
+                <span class="crew-label">Hand Crew 11<small>Indirect line</small></span>
+              </button>
+              <button class="op crew crew-urgent" style="left: 67%; top: 59%" data-layer-item="crews" data-info="Engine 4: structure triage along the access corridor. Urgent status due to older location ping and longer distance to safety.">
+                <span class="crew-id">4</span>
+                <span class="crew-label">Engine 4<small>Structure triage</small></span>
+              </button>
+
+              <div class="op fire-line" data-layer-item="fire" data-info="Observed simulated fire edge. In production this would come from field reports, aircraft mapping, or perimeter feed."></div>
+              <div class="op ignition-pin" data-layer-item="fire" data-info="Simulated ignition west of Surry for training and interface design.">Ignition</div>
+
+              <div class="op trend-band trend-one" data-layer-item="trend" data-info="Predicted +1 hour trend: short-term push northeast under SW wind.">+1 hr</div>
+              <div class="op trend-band trend-three" data-layer-item="trend" data-info="Predicted +3 hour trend: exposure expands toward road corridors and rural structures.">+3 hr</div>
+              <div class="op trend-band trend-six" data-layer-item="trend" data-info="Predicted +6 hour trend: planning-only projection if wind and humidity remain aligned.">+6 hr</div>
+
+              <div class="op risk-ring" data-layer-item="risk" data-info="Entrapment watch zone: confirm escape routes, safety-zone timing, and crew pings before committing resources."></div>
+              <div class="op trigger-point" data-layer-item="risk" data-info="Trigger point: wind alignment crossing this point should prompt tactical reassessment.">TP</div>
+
+              <div class="op control-line dozer-line" data-layer-item="control" data-info="Dozer line: primary control line intended to hold the western flank and tie into road access."><span>Dozer line</span></div>
+              <div class="op control-line hand-line" data-layer-item="control" data-info="Handline: crew-built line being improved by Hand Crew 11 north of the ignition."><span>Handline</span></div>
+              <div class="op control-line wet-line" data-layer-item="control" data-info="Wetline: engine-supported holding line protecting the structure corridor."><span>Wetline</span></div>
+              <div class="op control-line contingency-line" data-layer-item="control" data-info="Contingency line: secondary planned holding feature if the +3 hour trend crosses the trigger point."><span>Contingency</span></div>
+
+              <span class="op wind-vector" style="left: 21%; top: 28%" data-layer-item="wind" data-info="SW wind vector, 18 mph sustained. Arrows point toward fire spread influence.">➜</span>
+              <span class="op wind-vector strong" style="left: 42%; top: 34%" data-layer-item="wind" data-info="SW gust vector, 31 mph. Stronger gusts increase spotting and head-fire alignment.">➜</span>
+              <span class="op wind-vector" style="left: 63%; top: 24%" data-layer-item="wind" data-info="SW wind vector over the northern exposure corridor.">➜</span>
+              <span class="op wind-vector strong" style="left: 70%; top: 70%" data-layer-item="wind" data-info="Gust influence near the southern access corridor.">➜</span>
+
+              <div class="op fuel-patch timber-patch" data-layer-item="fuels" data-info="Timber fuel: mixed pine-hardwood with heavier understory and higher resistance to control.">Timber</div>
+              <div class="op fuel-patch field-patch" data-layer-item="fuels" data-info="Field fuel: faster surface spread when cured, usually lower flame length than timber understory.">Field</div>
+              <div class="op fuel-patch lowland-patch" data-layer-item="fuels" data-info="Lowland fuel: wetter fuels may slow spread but complicate access and smoke conditions.">Lowland</div>
+
+              <div class="op hazard snag-a" data-layer-item="hazards" data-info="Active snag group from simulated drone/LiDAR detection.">Snag</div>
+              <div class="op hazard snag-b" data-layer-item="hazards" data-info="Snag fall-zone hazard near projected line construction.">Snag</div>
+
+              <div class="op point icp" data-layer-item="ics" data-info="ICP / Surry command support point.">ICP</div>
+              <div class="op point safety" data-layer-item="ics" data-info="Proposed safety zone. Timing and suitability must be validated on the ground.">SZ</div>
+              <div class="op point drop" data-layer-item="ics" data-info="Drop Point 12 for logistics and assignment reference.">DP</div>
+              <div class="op point weather-pin" data-layer-item="weather" data-info="Weather: 91F, RH 16%, SW 18 gust 31. Fine fuels can respond quickly.">Wx</div>
+              <div class="op blue-dot hidden" id="blue-dot" data-layer-item="location" data-info="Your device location. Accuracy depends on GPS, network, and browser/device permissions."><span></span></div>
+
+              <div class="op coverage-zone drone-coverage-a" data-layer-item="coverage" data-info="Drone Raven coverage: live aerial visual/thermal scan footprint over the north flank."></div>
+              <div class="op coverage-zone drone-coverage-b" data-layer-item="coverage" data-info="Drone Scout 2 coverage: recon orbit watching the projected +3 hour trend edge."></div>
+              <div class="op coverage-zone vehicle-coverage" data-layer-item="coverage" data-info="Ground vehicle coverage: engine/UGV camera and radio relay bubble along access corridor."></div>
+
+              <button class="op asset drone drone-a" data-layer-item="drones" data-info="Drone Raven: aerial thermal orbit, 240 ft AGL, scanning north flank and snag groups.">
+                <span>DR</span><small>Raven<br>Aerial thermal</small>
+              </button>
+              <button class="op asset drone drone-b" data-layer-item="drones" data-info="Drone Scout 2: aerial RGB recon, mapping projected spread toward rural structures.">
+                <span>D2</span><small>Scout 2<br>RGB recon</small>
+              </button>
+              <button class="op asset vehicle vehicle-a" data-layer-item="vehicles" data-info="Engine 4 vehicle: ground camera and radio relay on the structure group corridor.">
+                <span>E4</span><small>Engine 4<br>Ground cam</small>
+              </button>
+              <button class="op asset vehicle vehicle-b" data-layer-item="vehicles" data-info="UGV Mule: unmanned ground vehicle checking road access, heat, and smoke conditions near DP-12.">
+                <span>UGV</span><small>Mule<br>Road scout</small>
+              </button>
+                </div>
+                <div class="map-callout">Pan, pinch, zoom, filter by team, upload GIS, and hover people or assets.</div>
+                <div class="map-tools">
+                  <button id="ground-zoom-out" aria-label="Zoom out">−</button>
+                  <button id="ground-zoom-in" aria-label="Zoom in">+</button>
+                  <button id="ground-reset">Reset</button>
+                </div>
+                <div class="ground-tooltip" id="ground-tooltip" role="status"></div>
+              </div>
+            </div>
+
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Filtered operational picture</h2>
+                <span class="pill red">Extreme</span>
+              </div>
+              <p>Individuals now report by person, roll up by team, and can self-assign in the roster. Location points are simulated until live auth and sync are connected.</p>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Beta export path</h2>
+                <span class="pill amber">EAS</span>
+              </div>
+              <p>The mobile project now includes beta build configuration for internal iOS and Android testing through Expo/EAS.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="ics">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Command</h2>
+            <span class="pill blue">ICS</span>
+          </div>
+          <p>Incident Commander: R. Martinez</p>
+          <p>Safety Officer: D. Chen</p>
+        </article>
+        <article class="panel">
+          <h2>Objectives</h2>
+          <ol class="objectives">
+            <li>Hold Division A along the dozer line west of Mill Creek.</li>
+            <li>Protect the repeater site and maintain egress on Forest Road 18.</li>
+            <li>Scout secondary safety zones before the wind shift window.</li>
+          </ol>
+        </article>
+      </section>
+
+      <section class="screen" id="teams">
+        <article class="panel crew-card urgent-border">
+          <div class="panel-head">
+            <h2>Engine 4</h2>
+            <span class="pill red">85/100</span>
+          </div>
+          <p>Structure triage along Forest Road 18.</p>
+          <p class="muted">Structure Group · Boss T. White · 4 personnel</p>
+          <div class="chip-row">
+            <span class="pill red">11 min ping</span>
+            <span class="pill amber">1.9 mi to safety</span>
+          </div>
+        </article>
+
+        <article class="panel crew-card">
+          <div class="panel-head">
+            <h2>Saw Team 7</h2>
+            <span class="pill amber">64/100</span>
+          </div>
+          <p>Snag mitigation near DP-12.</p>
+          <p class="muted">Division A · Boss A. Lewis · 5 personnel</p>
+          <div class="chip-row">
+            <span class="pill blue">2 min ping</span>
+            <span class="pill amber">0.7 mi to safety</span>
+          </div>
+        </article>
+
+        <article class="panel crew-card">
+          <div class="panel-head">
+            <h2>Hand Crew 11</h2>
+            <span class="pill green">55/100</span>
+          </div>
+          <p>Improve indirect line north of creek.</p>
+          <p class="muted">Division B · Boss M. Patel · 18 personnel</p>
+        </article>
+      </section>
+
+      <section class="screen" id="weather">
+        <article class="panel weather">
+          <div class="panel-head">
+            <h2>Operational Weather</h2>
+            <span class="pill blue">8 min old</span>
+          </div>
+          <strong>91°F · RH 16% · SW 18 gust 31</strong>
+          <p>Gusts are driving the main concern. Fine fuels can respond quickly. Atmospheric instability supports plume growth.</p>
+        </article>
+
+        <article class="panel">
+          <h2>Remote Sensing</h2>
+          <ul class="layers">
+            <li><span>Active heat detections</span><small>New heat cluster east of Division B.</small></li>
+            <li><span>Active snag detection</span><small>High-risk snag groups near DP-12 and ridge saddle.</small></li>
+            <li><span>Fuel composition</span><small>Heavy brush understory below the western slope.</small></li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="screen" id="comms">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Remote Access</h2>
+            <span class="pill green">Healthy</span>
+          </div>
+          <p>Primary path: Starlink incident terminal. Secondary: LTE. Tertiary: local mesh sync.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Offline Mode</h2>
+            <span class="pill blue">Ready</span>
+          </div>
+          <p>Low-bandwidth packets prioritize crew pings, medevac markers, hazard alerts, and IAP updates.</p>
+        </article>
+      </section>
+
+      <footer class="safety-note">Decision support only · Validate through incident SOPs and qualified fire behavior review</footer>
+    </main>
+
+    <script src="./main.js"></script>
+  </body>
+</html>

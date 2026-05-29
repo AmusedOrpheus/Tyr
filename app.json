@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Ember Command",
+    "slug": "ember-command",
+    "version": "0.1.0",
+    "orientation": "landscape",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.embercommand.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Ember Command uses location to coordinate crews and show nearby operational hazards.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Ember Command can share your position with your incident team while you are assigned to an active operational team.",
+        "UIBackgroundModes": ["location", "fetch"]
+      }
+    },
+    "android": {
+      "package": "app.embercommand.mobile",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION"]
+    }
+  }
+}
